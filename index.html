@@ -1,0 +1,618 @@
+
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eliášův svět puzzle</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(140deg, #b8e6ff, #e9f8d0);
+  color: #29445f;
+  min-height: 100vh;
+  text-align: center;
+}
+
+h1 {
+  margin: 14px 0 6px;
+  font-size: clamp(24px, 5vw, 38px);
+}
+
+.subtitle {
+  font-size: 16px;
+  margin: 8px;
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  padding: 12px;
+}
+
+button {
+  border: 0;
+  border-radius: 18px;
+  padding: 13px 19px;
+  font-size: 17px;
+  font-weight: bold;
+  color: white;
+  background: #4589de;
+  box-shadow: 0 4px 0 #2865ae;
+  cursor: pointer;
+}
+
+button:active {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+
+button.active {
+  outline: 3px solid white;
+  outline-offset: 2px;
+}
+
+.green {
+  background: #48b978;
+  box-shadow: 0 4px 0 #268750;
+}
+
+.orange {
+  background: #ef9b36;
+  box-shadow: 0 4px 0 #bd7424;
+}
+
+.purple {
+  background: #a477d8;
+  box-shadow: 0 4px 0 #7950ab;
+}
+
+#progress {
+  font-size: 21px;
+  font-weight: bold;
+  margin: 10px;
+}
+
+#game {
+  display: block;
+  width: 98%;
+  max-width: 1500px;
+  margin: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.piece {
+  cursor: grab;
+}
+
+.piece.placed {
+  cursor: default;
+  pointer-events: none;
+}
+
+#celebration {
+  position: fixed;
+  inset: 0;
+  background: #28415b99;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.reward {
+  background: white;
+  border-radius: 30px;
+  padding: 30px;
+  width: 88%;
+  max-width: 430px;
+  box-shadow: 0 10px 35px #0003;
+}
+
+.stars {
+  font-size: 55px;
+  animation: bounce 1s infinite alternate;
+}
+
+@keyframes bounce {
+  from { transform: scale(0.95); }
+  to { transform: scale(1.12); }
+}
+
+.version {
+  font-size: 11px;
+  opacity: 0.5;
+  padding: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🧩 Eliášův svět puzzle</h1>
+<p class="subtitle">Vyber si puzzle a pojď si hrát!</p>
+
+<div class="controls">
+  <button class="green" data-count="8"
+    onclick="startGame(8)">🌱 8 dílků</button>
+
+  <button data-count="16"
+    onclick="startGame(16)">⭐ 16 dílků</button>
+
+  <button class="orange" data-count="32"
+    onclick="startGame(32)">🏆 32 dílků</button>
+</div>
+
+<div id="progress">⭐ 0 / 8</div>
+
+<div class="controls">
+  <button class="purple"
+    onclick="toggleHint()">💡 Nápověda</button>
+
+  <button class="green"
+    onclick="startGame(pieceCount)">🔄 Znovu</button>
+</div>
+
+<svg id="game"
+  xmlns="http://www.w3.org/2000/svg">
+</svg>
+
+<div id="celebration">
+  <div class="reward">
+    <div class="stars">⭐🌟⭐</div>
+    <h1>Výborně, Eliášku!</h1>
+    <p>Puzzle je hotové!</p>
+    <p>Jsi opravdový šikula! 🎉</p>
+    <button class="green"
+      onclick="startGame(pieceCount)">
+      🧩 Hrát znovu
+    </button>
+  </div>
+</div>
+
+<div class="version">
+  ELIÁŠŮV SVĚT PUZZLE • V0.1
+</div>
+
+<script>
+
+const svg = document.getElementById("game");
+const NS = "http://www.w3.org/2000/svg";
+
+const W = 640;
+const H = 360;
+
+let pieceCount = 8;
+let pieces = [];
+let completed = 0;
+let hint = false;
+let drag = null;
+let layout = null;
+
+function make(tag, attrs = {}, parent = svg) {
+  const el = document.createElementNS(NS, tag);
+  for (const [key, value] of Object.entries(attrs)) {
+    el.setAttribute(key, value);
+  }
+  parent.appendChild(el);
+  return el;
+}
+
+function edge(x, y, dx, dy, sign, depth) {
+  const length = Math.hypot(dx, dy);
+  const nx = dy / length * depth * sign;
+  const ny = -dx / length * depth * sign;
+
+  const p = (t, bump = 0) =>
+    `${x + dx*t + nx*bump},${y + dy*t + ny*bump}`;
+
+  if (!sign) return `L ${p(1)}`;
+
+  return `
+    L ${p(.38)}
+    C ${p(.48)} ${p(.30,1)} ${p(.50,1)}
+    C ${p(.70,1)} ${p(.52)} ${p(.62)}
+    L ${p(1)}
+  `;
+}
+
+function piecePath(x,y,w,h,t,r,b,l) {
+  const d = Math.min(w,h)*.24;
+
+  return `
+    M ${x},${y}
+    ${edge(x,y,w,0,t,d)}
+    ${edge(x+w,y,0,h,r,d)}
+    ${edge(x+w,y+h,-w,0,b,d)}
+    ${edge(x,y+h,0,-h,l,d)}
+    Z
+  `;
+}
+
+function createPicture(defs) {
+  const art = make("g", {id:"picture"}, defs);
+
+  art.innerHTML = `
+    <rect width="640" height="360"
+      fill="#8ed9ff"/>
+
+    <circle cx="530" cy="65" r="42"
+      fill="#ffe061"/>
+
+    <g fill="white" opacity=".9">
+      <ellipse cx="90" cy="65" rx="55" ry="22"/>
+      <ellipse cx="145" cy="65" rx="40" ry="19"/>
+      <ellipse cx="370" cy="45" rx="60" ry="20"/>
+    </g>
+
+    <path d="M0 235 L130 80 L270 235
+      L430 105 L640 240 V360 H0Z"
+      fill="#82bd76"/>
+
+    <path d="M0 260 Q170 165 320 250
+      T640 240 V360 H0Z"
+      fill="#b4db75"/>
+
+    <rect y="260" width="640" height="100"
+      fill="#64748b"/>
+
+    <path d="M0 326 H640" stroke="#fff"
+      stroke-width="7" stroke-dasharray="40 28"/>
+
+    <g transform="translate(105 95)">
+      <path d="M25 158 Q20 118 65 105
+        L110 97 L151 35
+        Q158 25 180 25 H275
+        Q293 25 310 47
+        L350 99 L390 110
+        Q420 120 420 158
+        V178 H25Z"
+        fill="#ef4444" stroke="#b91c1c"
+        stroke-width="5"/>
+
+      <path d="M130 96 L167 43
+        H219 V96Z" fill="#d5f3ff"/>
+
+      <path d="M235 43 H273
+        L327 96 H235Z" fill="#d5f3ff"/>
+
+      <circle cx="105" cy="178" r="37"
+        fill="#263442"/>
+      <circle cx="105" cy="178" r="17"
+        fill="#bdc9d4"/>
+
+      <circle cx="337" cy="178" r="37"
+        fill="#263442"/>
+      <circle cx="337" cy="178" r="17"
+        fill="#bdc9d4"/>
+
+      <rect x="367" y="124" width="39"
+        height="20" rx="8" fill="#ffed9e"/>
+
+      <circle cx="220" cy="135" r="28"
+        fill="#fff4c4"/>
+
+      <text x="220" y="148"
+        font-size="36" font-weight="bold"
+        text-anchor="middle" fill="#bd2929">7</text>
+    </g>
+  `;
+}
+
+function startGame(count) {
+  pieceCount = count;
+  completed = 0;
+  pieces = [];
+  drag = null;
+
+  document.getElementById("celebration")
+    .style.display = "none";
+
+  document.querySelectorAll("[data-count]")
+    .forEach(b => b.classList.toggle(
+      "active", Number(b.dataset.count) === count
+    ));
+
+  svg.innerHTML = "";
+
+  const cols = count === 32 ? 8 : 4;
+  const rows = count / cols;
+  const w = W / cols;
+  const h = H / rows;
+
+  const depth = Math.min(w,h)*.24;
+  const pitchX = w + depth*2 + 12;
+  const pitchY = h + depth*2 + 12;
+
+  const landscape = innerWidth > innerHeight;
+  const trayCols = landscape
+    ? cols
+    : (count === 32 ? 6 : 4);
+
+  const trayRows = Math.ceil(count/trayCols);
+
+  const trayW = trayCols*pitchX+20;
+  const trayH = trayRows*pitchY+50;
+
+  layout = {
+    bx: landscape ? 20 : (Math.max(W+40,trayW)-W)/2,
+    by: 45,
+    tx: landscape ? W+55 : 10,
+    ty: landscape ? 0 : H+75
+  };
+
+  const totalW = landscape
+    ? layout.tx+trayW+10
+    : Math.max(W+40,trayW+20);
+
+  const totalH = landscape
+    ? Math.max(H+70,trayH)
+    : layout.ty+trayH+10;
+
+  svg.setAttribute("viewBox",
+    `0 0 ${totalW} ${totalH}`);
+
+  const defs = make("defs");
+  createPicture(defs);
+
+  const board = make("g", {
+    transform:`translate(${layout.bx},${layout.by})`
+  });
+
+  make("rect",{
+    width:W,height:H,rx:5,
+    fill:"#ffffff",
+    stroke:"#7b9cb6",
+    "stroke-width":3
+  },board);
+
+  make("use",{
+    href:"#picture",
+    id:"hintPicture",
+    opacity:hint ? ".28" : "0"
+  },board);
+
+  make("rect",{
+    x:layout.tx,
+    y:layout.ty,
+    width:trayW,
+    height:trayH,
+    rx:18,
+    fill:"#ffffff",
+    opacity:".65"
+  });
+
+  const label = make("text",{
+    x:layout.tx+trayW/2,
+    y:layout.ty+26,
+    "text-anchor":"middle",
+    "font-size":20,
+    fill:"#34516b",
+    "font-weight":"bold"
+  });
+
+  label.textContent = "🧩 Dílky";
+
+  const randomSign = () =>
+    Math.random() < .5 ? -1 : 1;
+
+  const vertical = Array.from(
+    {length:rows},
+    () => Array.from(
+      {length:cols-1},randomSign
+    )
+  );
+
+  const horizontal = Array.from(
+    {length:rows-1},
+    () => Array.from(
+      {length:cols},randomSign
+    )
+  );
+
+  const order = Array.from(
+    {length:count},(_,i)=>i
+  );
+
+  for(let i=order.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [order[i],order[j]]=[order[j],order[i]];
+  }
+
+  for(let row=0;row<rows;row++){
+    for(let col=0;col<cols;col++){
+
+      const id=row*cols+col;
+      const x=col*w;
+      const y=row*h;
+
+      const top=row===0
+        ? 0 : -horizontal[row-1][col];
+
+      const right=col===cols-1
+        ? 0 : vertical[row][col];
+
+      const bottom=row===rows-1
+        ? 0 : horizontal[row][col];
+
+      const left=col===0
+        ? 0 : -vertical[row][col-1];
+
+      const path=piecePath(
+        x,y,w,h,top,right,bottom,left
+      );
+
+      make("path",{
+        d:path,
+        fill:"none",
+        stroke:"#95aec3",
+        "stroke-width":1.5,
+        "stroke-dasharray":"5 4"
+      },board);
+
+      const clip=make("clipPath",{
+        id:`clip-${id}`,
+        clipPathUnits:"userSpaceOnUse"
+      },defs);
+
+      make("path",{d:path},clip);
+
+      const slot=order[id];
+
+      const px=layout.tx+10+depth+
+        (slot%trayCols)*pitchX-x;
+
+      const py=layout.ty+38+depth+
+        Math.floor(slot/trayCols)*pitchY-y;
+
+      const group=make("g",{
+        class:"piece",
+        "data-id":id,
+        transform:`translate(${px},${py})`
+      });
+
+      make("use",{
+        href:"#picture",
+        "clip-path":`url(#clip-${id})`,
+        "pointer-events":"none"
+      },group);
+
+      make("path",{
+        d:path,
+        fill:"transparent",
+        stroke:"#ffffff",
+        "stroke-width":2
+      },group);
+
+      pieces.push({
+        id,group,px,py,
+        homeX:px,homeY:py,
+        placed:false,
+        tolerance:Math.min(w,h)*.30
+      });
+    }
+  }
+
+  updateProgress();
+}
+
+function getPoint(event){
+  const p=svg.createSVGPoint();
+  p.x=event.clientX;
+  p.y=event.clientY;
+  return p.matrixTransform(
+    svg.getScreenCTM().inverse()
+  );
+}
+
+svg.addEventListener("pointerdown",event=>{
+  if(drag) return;
+
+  const group=event.target.closest(".piece");
+  if(!group) return;
+
+  const piece=pieces[Number(group.dataset.id)];
+  if(!piece || piece.placed) return;
+
+  event.preventDefault();
+
+  const p=getPoint(event);
+
+  drag={
+    piece,
+    pointerId:event.pointerId,
+    offsetX:p.x-piece.px,
+    offsetY:p.y-piece.py
+  };
+
+  svg.appendChild(group);
+  svg.setPointerCapture(event.pointerId);
+});
+
+svg.addEventListener("pointermove",event=>{
+  if(!drag || event.pointerId!==drag.pointerId)
+    return;
+
+  const p=getPoint(event);
+  const piece=drag.piece;
+
+  piece.px=p.x-drag.offsetX;
+  piece.py=p.y-drag.offsetY;
+
+  piece.group.setAttribute("transform",
+    `translate(${piece.px},${piece.py})`);
+});
+
+function finishDrag(event,cancelled=false){
+  if(!drag || event.pointerId!==drag.pointerId)
+    return;
+
+  const piece=drag.piece;
+
+  const distance=Math.hypot(
+    piece.px-layout.bx,
+    piece.py-layout.by
+  );
+
+  if(!cancelled && distance<piece.tolerance){
+    piece.px=layout.bx;
+    piece.py=layout.by;
+    piece.placed=true;
+    piece.group.classList.add("placed");
+    completed++;
+  } else {
+    piece.px=piece.homeX;
+    piece.py=piece.homeY;
+  }
+
+  piece.group.setAttribute("transform",
+    `translate(${piece.px},${piece.py})`);
+
+  drag=null;
+  updateProgress();
+
+  if(completed===pieceCount){
+    document.getElementById("celebration")
+      .style.display="flex";
+  }
+}
+
+svg.addEventListener("pointerup",
+  e=>finishDrag(e));
+
+svg.addEventListener("pointercancel",
+  e=>finishDrag(e,true));
+
+function toggleHint(){
+  hint=!hint;
+  const picture=document.getElementById(
+    "hintPicture"
+  );
+
+  if(picture){
+    picture.setAttribute(
+      "opacity",hint ? ".28" : "0"
+    );
+  }
+}
+
+function updateProgress(){
+  document.getElementById("progress")
+    .textContent=`⭐ ${completed} / ${pieceCount}`;
+}
+
+startGame(8);
+
+</script>
+</body>
+</html>
