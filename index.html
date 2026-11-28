@@ -1,4 +1,4 @@
-já
+
 <!DOCTYPE html>
 <html lang="cs">
 <head>
@@ -1100,6 +1100,19 @@ rewardHome.className = "backButton";
 rewardHome.textContent = "🏠 Domů";
 rewardHome.onclick = showHome;
 document.querySelector(".reward").appendChild(rewardHome);
+showHome();
+  const originalShowHome = showHome;
+
+showHome = function() {
+  originalShowHome();
+  menu.querySelector(".version").textContent =
+    "V0.2.2 – Pohádkové světy";
+};
+
+gameScreen.querySelector(".version").textContent =
+  "ELIÁŠŮV SVĚT PUZZLE • V0.2.2";
+homeButton.onclick = showHome;
+rewardHome.onclick = showHome;
 showHome();
 </script>
 
