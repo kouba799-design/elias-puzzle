@@ -614,5 +614,490 @@ function updateProgress(){
 startGame(8);
 
 </script>
+  
+<style>
+  #worldMenu {
+    max-width: 900px;
+    margin: auto;
+    padding: 20px;
+  }
+
+  .worldGrid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+    margin: 25px auto;
+  }
+
+  .worldCard {
+    min-height: 150px;
+    border-radius: 25px;
+    padding: 18px 8px;
+    font-size: 21px;
+  }
+
+  .worldIcon {
+    display: block;
+    font-size: 65px;
+    margin-bottom: 12px;
+  }
+
+  .carsWorld {
+    background: #ed5145;
+    box-shadow: 0 5px 0 #b82d25;
+  }
+
+  .christmasWorld {
+    background: #49a85d;
+    box-shadow: 0 5px 0 #287639;
+  }
+
+  .oceanWorld {
+    background: #e6ad29;
+    box-shadow: 0 5px 0 #b58214;
+  }
+
+  .animalWorld {
+    background: #5689df;
+    box-shadow: 0 5px 0 #325eaf;
+  }
+
+  .galleryCard {
+    background: white;
+    border-radius: 22px;
+    padding: 10px;
+    color: #29445f;
+    box-shadow: 0 5px 0 #a9c6d5;
+    overflow: hidden;
+  }
+
+  .galleryCard svg {
+    width: 100%;
+    display: block;
+    border-radius: 14px;
+    margin-bottom: 10px;
+  }
+
+  #gameScreen[hidden],
+  #worldMenu[hidden] {
+    display: none;
+  }
+
+  .backButton {
+    background: #a477d8;
+    box-shadow: 0 4px 0 #7950ab;
+    margin: 12px;
+  }
+
+  #worldMenu h2 {
+    font-size: 28px;
+  }
+
+  @media (min-width: 850px) {
+    .worldGrid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+</style>
+
+<script>
+const oldPicture = createPicture;
+
+let selectedWorld = 0;
+let selectedImage = 0;
+
+const worlds = [
+  {
+    name: "Závodní auta",
+    icon: "🏎️",
+    css: "carsWorld",
+    pictures: ["Červený závodník", "Modrý závodník"]
+  },
+  {
+    name: "Vánoční svět",
+    icon: "🎄",
+    css: "christmasWorld",
+    pictures: ["Vánoční stromek", "Sněhulák"]
+  },
+  {
+    name: "Podmořský svět",
+    icon: "🐠",
+    css: "oceanWorld",
+    pictures: ["Veselá rybka", "Chobotnice"]
+  },
+  {
+    name: "Zvířátka",
+    icon: "🐾",
+    css: "animalWorld",
+    pictures: ["Veselý pejsek", "Kočička"]
+  }
+];
+
+const originalElements = Array.from(
+  document.body.children
+).filter(el =>
+  el.tagName !== "SCRIPT" &&
+  el.tagName !== "STYLE"
+);
+
+const gameScreen =
+  document.createElement("section");
+
+gameScreen.id = "gameScreen";
+
+document.body.appendChild(gameScreen);
+
+originalElements.forEach(el =>
+  gameScreen.appendChild(el)
+);
+
+const homeButton =
+  document.createElement("button");
+
+homeButton.className = "backButton";
+homeButton.textContent = "🏠 Domů";
+homeButton.onclick = showHome;
+
+gameScreen.prepend(homeButton);
+
+const menu =
+  document.createElement("section");
+
+menu.id = "worldMenu";
+
+document.body.prepend(menu);
+
+function pictureArt(world, image) {
+  if (world === 0) {
+    return `
+      <rect width="640" height="360"
+        fill="#8ed9ff"/>
+      <circle cx="530" cy="65" r="42"
+        fill="#ffe061"/>
+      <path d="M0 235 L130 80 L270 235
+        L430 105 L640 240 V360 H0Z"
+        fill="#82bd76"/>
+      <rect y="250" width="640"
+        height="110" fill="#64748b"/>
+      <path d="M0 320 H640"
+        stroke="white" stroke-width="7"
+        stroke-dasharray="40 28"/>
+      <path d="M100 250 V205
+        Q100 170 160 165
+        L210 100 H390 L450 165
+        Q530 170 530 205 V250Z"
+        fill="${image ? '#3984ef' : '#ef4444'}"
+        stroke="#29445f" stroke-width="5"/>
+      <path d="M225 115 H375 L425 165
+        H185Z" fill="#d5f3ff"/>
+      <circle cx="190" cy="250" r="40"
+        fill="#263442"/>
+      <circle cx="440" cy="250" r="40"
+        fill="#263442"/>
+      <circle cx="190" cy="250" r="17"
+        fill="#ddd"/>
+      <circle cx="440" cy="250" r="17"
+        fill="#ddd"/>
+      <text x="320" y="225"
+        text-anchor="middle" font-size="48"
+        font-weight="bold" fill="white">
+        ${image ? '8' : '7'}
+      </text>
+    `;
+  }
+
+  if (world === 1) {
+    return `
+      <rect width="640" height="360"
+        fill="#83bbdf"/>
+      <circle cx="530" cy="60" r="35"
+        fill="#fff0b0"/>
+      <path d="M0 260 Q170 210 320 270
+        T640 250 V360 H0Z" fill="#fff"/>
+      ${Array.from({length:25},(_,i)=>
+        `<circle cx="${(i*137)%640}"
+          cy="${(i*73)%240}" r="4"
+          fill="white"/>`
+      ).join("")}
+      ${image === 0 ? `
+        <rect x="296" y="245"
+          width="48" height="65"
+          fill="#895632"/>
+        <path d="M320 40 L210 190 H260
+          L155 270 H485 L380 190 H430Z"
+          fill="#278c53"/>
+        <text x="320" y="80"
+          text-anchor="middle"
+          font-size="55">⭐</text>
+        <circle cx="270" cy="150" r="13"
+          fill="#f44"/>
+        <circle cx="365" cy="190" r="15"
+          fill="#ffd54a"/>
+        <circle cx="230" cy="240" r="15"
+          fill="#ff6c8b"/>
+        <circle cx="410" cy="245" r="14"
+          fill="#64c8ff"/>
+      ` : `
+        <circle cx="320" cy="260" r="85"
+          fill="white"/>
+        <circle cx="320" cy="150" r="65"
+          fill="white"/>
+        <circle cx="300" cy="135" r="7"
+          fill="#333"/>
+        <circle cx="340" cy="135" r="7"
+          fill="#333"/>
+        <path d="M320 150 L375 160
+          L320 170Z" fill="orange"/>
+        <rect x="250" y="75" width="140"
+          height="25" fill="#333"/>
+        <rect x="275" y="20" width="90"
+          height="60" fill="#333"/>
+        <path d="M260 200 H380"
+          stroke="#ef4444" stroke-width="25"/>
+        <circle cx="320" cy="245" r="8"
+          fill="#333"/>
+        <circle cx="320" cy="285" r="8"
+          fill="#333"/>
+      `}
+    `;
+  }
+
+  if (world === 2) {
+    return `
+      <rect width="640" height="360"
+        fill="#59cde4"/>
+      <path d="M0 310 Q200 270 350 310
+        T640 290 V360 H0Z"
+        fill="#efd28d"/>
+      <g stroke="#2ba878"
+        stroke-width="16" fill="none">
+        <path d="M60 340 Q20 270 80 220"/>
+        <path d="M560 340 Q600 280 550 210"/>
+      </g>
+      ${Array.from({length:14},(_,i)=>
+        `<circle cx="${(i*107)%640}"
+          cy="${(i*51)%260}"
+          r="${6+i%4*3}"
+          fill="none" stroke="white"
+          stroke-width="3"/>`
+      ).join("")}
+      ${image === 0 ? `
+        <path d="M205 180 L75 100
+          V260Z" fill="#f39b35"/>
+        <ellipse cx="330" cy="180"
+          rx="155" ry="95" fill="#ffca45"/>
+        <path d="M245 100 L270 255"
+          stroke="#fff5ce" stroke-width="25"/>
+        <circle cx="410" cy="150" r="29"
+          fill="white"/>
+        <circle cx="420" cy="150" r="13"
+          fill="#263442"/>
+        <path d="M390 205 Q420 235 450 205"
+          stroke="#a95e22" stroke-width="6"
+          fill="none"/>
+      ` : `
+        <g stroke="#b76cdb"
+          stroke-width="28"
+          stroke-linecap="round" fill="none">
+          ${Array.from({length:8},(_,i)=>
+            `<path d="M320 190 Q${120+i*55}
+              240 ${90+i*65} 310"/>`
+          ).join("")}
+        </g>
+        <ellipse cx="320" cy="140"
+          rx="110" ry="105" fill="#c387eb"/>
+        <circle cx="280" cy="135" r="24"
+          fill="white"/>
+        <circle cx="360" cy="135" r="24"
+          fill="white"/>
+        <circle cx="280" cy="140" r="11"
+          fill="#263442"/>
+        <circle cx="360" cy="140" r="11"
+          fill="#263442"/>
+        <path d="M290 190 Q320 220 350 190"
+          fill="none" stroke="#65388b"
+          stroke-width="7"/>
+      `}
+    `;
+  }
+
+  return `
+    <rect width="640" height="360"
+      fill="#b5e5ff"/>
+    <circle cx="530" cy="60" r="40"
+      fill="#ffe061"/>
+    <path d="M0 240 Q160 190 320 250
+      T640 230 V360 H0Z" fill="#8fd17b"/>
+    ${image === 0 ? `
+      <ellipse cx="200" cy="140"
+        rx="55" ry="100" fill="#955b37"/>
+      <ellipse cx="440" cy="140"
+        rx="55" ry="100" fill="#955b37"/>
+    ` : `
+      <path d="M205 135 L185 20 L290 90Z"
+        fill="#e3a35b"/>
+      <path d="M435 135 L455 20 L350 90Z"
+        fill="#e3a35b"/>
+    `}
+    <ellipse cx="320" cy="190"
+      rx="145" ry="130"
+      fill="${image ? '#e3a35b' : '#c58d57'}"/>
+    <ellipse cx="320" cy="245"
+      rx="80" ry="50" fill="#ffe4bd"/>
+    <circle cx="270" cy="160" r="25"
+      fill="white"/>
+    <circle cx="370" cy="160" r="25"
+      fill="white"/>
+    <circle cx="270" cy="165" r="12"
+      fill="#333"/>
+    <circle cx="370" cy="165" r="12"
+      fill="#333"/>
+    <ellipse cx="320" cy="220"
+      rx="22" ry="15" fill="#493b39"/>
+    <path d="M290 245 Q320 270 350 245"
+      fill="none" stroke="#493b39"
+      stroke-width="6"/>
+    ${image === 1 ? `
+      <path d="M260 220 L165 200
+        M260 240 L165 250
+        M380 220 L475 200
+        M380 240 L475 250"
+        stroke="#775638" stroke-width="4"/>
+    ` : `
+      <ellipse cx="320" cy="275"
+        rx="20" ry="25" fill="#f18495"/>
+    `}
+  `;
+}
+
+createPicture = function(defs) {
+  const art = make(
+    "g", {id:"picture"}, defs
+  );
+
+  art.innerHTML = pictureArt(
+    selectedWorld,
+    selectedImage
+  );
+};
+
+function showHome() {
+  gameScreen.hidden = true;
+
+  document.getElementById("celebration")
+    .style.display = "none";
+
+  menu.hidden = false;
+
+  menu.innerHTML = `
+    <h1>🧩 Eliášův svět puzzle</h1>
+    <h2>Vyber si svůj svět!</h2>
+
+    <div class="worldGrid">
+      ${worlds.map((world,i)=>`
+        <button
+          class="worldCard ${world.css}"
+          onclick="showWorld(${i})">
+          <span class="worldIcon">
+            ${world.icon}
+          </span>
+          ${world.name}
+        </button>
+      `).join("")}
+    </div>
+
+    <p>⭐ Pojď si hrát!</p>
+    <div class="version">
+      V0.2 – Pohádkové světy
+    </div>
+  `;
+
+  window.scrollTo(0,0);
+}
+
+function showWorld(index) {
+  selectedWorld = index;
+
+  const world = worlds[index];
+
+  menu.innerHTML = `
+    <button class="backButton"
+      onclick="showHome()">🏠 Domů</button>
+
+    <h1>${world.icon} ${world.name}</h1>
+
+    <h2>Vyber si obrázek</h2>
+
+    <div class="worldGrid">
+      ${world.pictures.map((name,i)=>`
+        <button class="galleryCard"
+          onclick="choosePicture(${i})">
+          <svg viewBox="0 0 640 360">
+            ${pictureArt(index,i)}
+          </svg>
+          ${name}
+        </button>
+      `).join("")}
+    </div>
+  `;
+
+  window.scrollTo(0,0);
+}
+
+function choosePicture(index) {
+  selectedImage = index;
+
+  menu.innerHTML = `
+    <button class="backButton"
+      onclick="showWorld(selectedWorld)">
+      ⬅ Zpět
+    </button>
+
+    <h1>Vyber počet dílků</h1>
+
+    <svg viewBox="0 0 640 360"
+      style="width:85%;max-width:400px;
+      border-radius:20px">
+      ${pictureArt(
+        selectedWorld,selectedImage
+      )}
+    </svg>
+
+    <div class="controls">
+      <button class="green"
+        onclick="playPuzzle(8)">
+        🌱 8 dílků
+      </button>
+
+      <button onclick="playPuzzle(16)">
+        ⭐ 16 dílků
+      </button>
+
+      <button class="orange"
+        onclick="playPuzzle(32)">
+        🏆 32 dílků
+      </button>
+    </div>
+  `;
+
+  window.scrollTo(0,0);
+}
+
+function playPuzzle(count) {
+  menu.hidden = true;
+  gameScreen.hidden = false;
+
+  hint = false;
+
+  startGame(count);
+  window.scrollTo(0,0);
+}
+
+document.querySelector(".version")
+  .textContent = "ELIÁŠŮV SVĚT PUZZLE • V0.2";
+
+showHome();
+</script>
+
 </body>
 </html>
