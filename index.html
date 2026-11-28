@@ -1,4 +1,4 @@
-
+já
 <!DOCTYPE html>
 <html lang="cs">
 <head>
@@ -1095,7 +1095,11 @@ function playPuzzle(count) {
 
 document.querySelector(".version")
   .textContent = "ELIÁŠŮV SVĚT PUZZLE • V0.2";
-
+const rewardHome = document.createElement("button");
+rewardHome.className = "backButton";
+rewardHome.textContent = "🏠 Domů";
+rewardHome.onclick = showHome;
+document.querySelector(".reward").appendChild(rewardHome);
 showHome();
 </script>
 
