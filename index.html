@@ -289,6 +289,114 @@ button:active {
   padding: 18px 12px;
   color: #547089;
 }
+  /* ===== V0.3.1 FAIRY MENU UPGRADE ===== */
+
+body {
+  position: relative;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  top: 90px;
+  left: -40px;
+  width: 160px;
+  height: 70px;
+  background: rgba(255,255,255,0.38);
+  border-radius: 999px;
+  filter: blur(1px);
+  z-index: 0;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  top: 120px;
+  right: -20px;
+  width: 130px;
+  height: 58px;
+  background: rgba(255,255,255,0.28);
+  border-radius: 999px;
+  filter: blur(1px);
+  z-index: 0;
+}
+
+h1 {
+  display: inline-block;
+  background: rgba(255,255,255,0.34);
+  padding: 16px 24px;
+  border-radius: 28px;
+  border: 3px solid rgba(255,255,255,0.42);
+  box-shadow:
+    0 8px 20px rgba(0,0,0,0.08),
+    inset 0 2px 0 rgba(255,255,255,0.45);
+  position: relative;
+  z-index: 1;
+}
+
+.subtitle {
+  font-size: 20px;
+  font-weight: 800;
+  margin-bottom: 22px;
+  position: relative;
+  z-index: 1;
+}
+
+.worldCard {
+  position: relative;
+  overflow: hidden;
+}
+
+.worldCard::before {
+  content: "";
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  right: 16px;
+  height: 32px;
+  background: rgba(255,255,255,0.16);
+  border-radius: 999px;
+}
+
+.worldCard::after {
+  content: "";
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: -35px;
+  height: 90px;
+  background: rgba(255,255,255,0.10);
+  border-radius: 50%;
+}
+
+.worldCard span,
+.worldCard strong,
+.worldCard div,
+.worldCard p {
+  position: relative;
+  z-index: 1;
+}
+
+.worldIcon {
+  transform: scale(1.08);
+}
+
+.worldCard {
+  text-shadow: 0 2px 0 rgba(0,0,0,0.10);
+}
+
+#progress {
+  display: inline-block;
+  background: rgba(255,255,255,0.35);
+  padding: 10px 18px;
+  border-radius: 18px;
+  border: 2px solid rgba(255,255,255,0.4);
+}
+
+.version {
+  opacity: 0.75;
+}
 </style>
 </head>
 
@@ -1261,11 +1369,11 @@ showHome();
 showHome = function() {
   originalShowHome();
   menu.querySelector(".version").textContent =
-    "V0.3.0 – Design Engine";
+    "V0.3.1 – Design Engine";
 };
 
 gameScreen.querySelector(".version").textContent =
-"ELIÁŠŮV SVĚT PUZZLE • V0.3.0";
+"ELIÁŠŮV SVĚT PUZZLE • V0.3.1";
 homeButton.onclick = showHome;
 rewardHome.onclick = showHome;
 showHome();
