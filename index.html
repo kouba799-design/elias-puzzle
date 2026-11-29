@@ -134,6 +134,161 @@ button.active {
   opacity: 0.5;
   padding: 12px;
 }
+  /* ===== V0.3.0 DESIGN ENGINE ===== */
+
+body {
+  background:
+    radial-gradient(circle at top left, #d9f7ff 0%, transparent 35%),
+    radial-gradient(circle at top right, #fff3c9 0%, transparent 30%),
+    linear-gradient(180deg, #bfe9ff 0%, #dff7d4 100%);
+  color: #24435f;
+}
+
+h1 {
+  font-size: clamp(30px, 6vw, 52px);
+  margin-top: 18px;
+  margin-bottom: 12px;
+  text-shadow: 0 2px 0 rgba(255,255,255,0.7);
+}
+
+h2 {
+  font-size: clamp(22px, 5vw, 34px);
+  margin: 10px 0 22px;
+  color: #31506d;
+}
+
+.subtitle {
+  font-size: 18px;
+  font-weight: 600;
+  color: #42627d;
+}
+
+button {
+  border-radius: 24px;
+  padding: 15px 22px;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  border: 3px solid rgba(255,255,255,0.55);
+  box-shadow: 0 7px 0 rgba(0,0,0,0.16);
+  transition: transform 0.15s ease;
+}
+
+button:active {
+  transform: translateY(3px) scale(0.99);
+}
+
+#worldMenu {
+  max-width: 980px;
+  margin: auto;
+  padding: 18px 18px 40px;
+}
+
+#worldMenu::before {
+  content: "";
+  display: block;
+  width: 180px;
+  height: 18px;
+  margin: 0 auto 18px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.45);
+}
+
+.worldGrid {
+  gap: 22px;
+}
+
+.worldCard {
+  min-height: 220px;
+  border-radius: 34px;
+  padding: 22px 12px;
+  font-size: 20px;
+  line-height: 1.25;
+  border: 4px solid rgba(255,255,255,0.45);
+  box-shadow:
+    0 10px 0 rgba(0,0,0,0.16),
+    inset 0 2px 0 rgba(255,255,255,0.32);
+}
+
+.worldCard:hover {
+  transform: translateY(-2px);
+}
+
+.worldIcon {
+  font-size: 68px;
+  margin-bottom: 14px;
+  filter: drop-shadow(0 2px 0 rgba(255,255,255,0.35));
+}
+
+.carsWorld {
+  background: linear-gradient(180deg, #ff6a5e 0%, #ef4d42 100%);
+  box-shadow: 0 10px 0 #b52f27;
+}
+
+.christmasWorld {
+  background: linear-gradient(180deg, #60c06e 0%, #4ca95a 100%);
+  box-shadow: 0 10px 0 #2c7a39;
+}
+
+.oceanWorld {
+  background: linear-gradient(180deg, #f2c33b 0%, #e1ad22 100%);
+  box-shadow: 0 10px 0 #b98514;
+}
+
+.animalWorld {
+  background: linear-gradient(180deg, #709cf0 0%, #5b84db 100%);
+  box-shadow: 0 10px 0 #325db3;
+}
+
+.galleryCard {
+  border-radius: 24px;
+  padding: 10px;
+  border: 3px solid rgba(255,255,255,0.6);
+  box-shadow:
+    0 8px 0 rgba(60, 105, 128, 0.22),
+    0 10px 24px rgba(0,0,0,0.08);
+}
+
+.galleryCard svg {
+  border-radius: 18px;
+}
+
+.controls {
+  gap: 14px;
+  margin-bottom: 6px;
+}
+
+#progress {
+  font-size: 28px;
+  margin: 18px 0;
+}
+
+#game {
+  border-radius: 28px;
+}
+
+.reward {
+  border-radius: 34px;
+  border: 4px solid #fff4b0;
+  box-shadow: 0 12px 38px rgba(0,0,0,0.18);
+}
+
+.reward h1 {
+  margin-top: 0;
+}
+
+.backButton {
+  background: linear-gradient(180deg, #b58df0 0%, #9c70dd 100%);
+  box-shadow: 0 6px 0 #7552ab;
+}
+
+.version {
+  font-size: 15px;
+  font-weight: 700;
+  opacity: 0.65;
+  padding: 18px 12px;
+  color: #547089;
+}
 </style>
 </head>
 
@@ -1106,15 +1261,20 @@ showHome();
 showHome = function() {
   originalShowHome();
   menu.querySelector(".version").textContent =
-    "V0.2.2 – Pohádkové světy";
+    "V0.3.0 – Design Engine";
 };
 
 gameScreen.querySelector(".version").textContent =
-  "ELIÁŠŮV SVĚT PUZZLE • V0.2.2";
+"ELIÁŠŮV SVĚT PUZZLE • V0.3.0";
 homeButton.onclick = showHome;
 rewardHome.onclick = showHome;
 showHome();
 </script>
-
+<script>
+const designStyles = document.querySelector("head style");
+document.body.appendChild(
+  designStyles.cloneNode(true)
+);
+</script>
 </body>
 </html>
